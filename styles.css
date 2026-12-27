@@ -267,7 +267,7 @@ button {
 .hero-backdrop-image {
     position: absolute;
     inset: 0;
-    background-image: url('img/house-background.jpg');
+    background-image: url('img/house-background.webp');
     background-size: cover;
     background-position: center;
 }
@@ -769,7 +769,7 @@ button {
 .tour-banner-bg {
     position: absolute;
     inset: 0;
-    background-image: url('img/gallery/01.jpg');
+    background-image: url('img/gallery/01.webp');
     background-size: cover;
     background-position: center;
     transition: transform 0.6s ease;
