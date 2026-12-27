@@ -144,7 +144,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (galleryItems.length && lightbox && lightboxImg) {
         let currentIndex = 0;
         let touchStartX = 0;
+        let touchStartY = 0;
+        let wasMultiTouch = false;
         let scale = 1;
+        const isTouchDevice = () => window.matchMedia('(pointer: coarse)').matches;
 
         const images = galleryItems.map((btn) => {
             const img = btn.querySelector('img');
@@ -276,6 +279,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         lightboxImg.addEventListener('click', (e) => {
+            if (isTouchDevice()) return;
             toggleZoom(e);
         });
 
@@ -302,15 +306,28 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         lightbox.addEventListener('touchstart', (e) => {
-            if (scale > 1) return;
-            touchStartX = e.changedTouches[0].screenX;
+            if (e.touches.length > 1) {
+                wasMultiTouch = true;
+                return;
+            }
+            wasMultiTouch = false;
+            touchStartX = e.touches[0].screenX;
+            touchStartY = e.touches[0].screenY;
+        }, { passive: true });
+
+        lightbox.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 1) {
+                wasMultiTouch = true;
+            }
         }, { passive: true });
 
         lightbox.addEventListener('touchend', (e) => {
-            if (scale > 1) return;
-            const diff = e.changedTouches[0].screenX - touchStartX;
-            if (Math.abs(diff) > 45) {
-                showImage(diff > 0 ? currentIndex - 1 : currentIndex + 1, diff > 0 ? -1 : 1);
+            if (wasMultiTouch || e.touches.length > 0 || scale > 1) return;
+            if (window.visualViewport && window.visualViewport.scale > 1.05) return;
+            const dx = e.changedTouches[0].screenX - touchStartX;
+            const dy = e.changedTouches[0].screenY - touchStartY;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+                showImage(dx > 0 ? currentIndex - 1 : currentIndex + 1, dx > 0 ? -1 : 1);
             }
         }, { passive: true });
     }

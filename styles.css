@@ -1261,6 +1261,16 @@ button {
     right: 4.5rem;
 }
 
+@media (pointer: coarse) {
+    .lightbox-zoom-btn {
+        display: none;
+    }
+
+    .lightbox-stage img {
+        cursor: default;
+    }
+}
+
 .lightbox-prev {
     left: 0.75rem;
     top: 50%;
