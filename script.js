@@ -311,6 +311,57 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ======================================================================
+       Scrollspy for Sticky Navigation
+       ====================================================================== */
+    const navLinks = Array.from(document.querySelectorAll('.main-nav a[href^="#"]'));
+    const spySections = navLinks
+        .map((link) => {
+            const id = link.getAttribute('href')?.slice(1);
+            const el = id ? document.getElementById(id) : null;
+            return el ? { id, el, link } : null;
+        })
+        .filter(Boolean);
+
+    if (spySections.length) {
+        const setActiveLink = (activeId) => {
+            spySections.forEach(({ id, link }) => {
+                link.classList.toggle('is-active', id === activeId);
+            });
+        };
+
+        let spyTicking = false;
+        const updateScrollspy = () => {
+            const scrollY = window.scrollY;
+            const atBottom = window.innerHeight + scrollY >= document.documentElement.scrollHeight - 24;
+
+            if (scrollY < 180) {
+                setActiveLink(null);
+            } else if (atBottom) {
+                setActiveLink(spySections[spySections.length - 1].id);
+            } else {
+                const triggerY = window.innerHeight * 0.35;
+                let currentId = null;
+                for (const { id, el } of spySections) {
+                    if (el.getBoundingClientRect().top <= triggerY) {
+                        currentId = id;
+                    }
+                }
+                setActiveLink(currentId);
+            }
+            spyTicking = false;
+        };
+
+        window.addEventListener('scroll', () => {
+            if (!spyTicking) {
+                window.requestAnimationFrame(updateScrollspy);
+                spyTicking = true;
+            }
+        }, { passive: true });
+
+        updateScrollspy();
+    }
+
+    /* ======================================================================
        Scroll Reveal Animations
        ====================================================================== */
     const revealEls = document.querySelectorAll('.reveal');

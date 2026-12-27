@@ -260,6 +260,15 @@ button {
     color: var(--color-white);
 }
 
+.main-nav a.is-active:not(.nav-cta) {
+    color: #f2a694;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.main-nav .nav-cta.is-active {
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+}
+
 .main-nav .nav-cta {
     margin-top: 0.5rem;
     background-color: var(--color-accent);
