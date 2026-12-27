@@ -112,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const icon = galleryToggleBtn.querySelector('i');
             if (label) {
                 label.textContent = isCollapsed
-                    ? 'Összes fotó megtekintése (+11)'
+                    ? 'Összes fotó megtekintése (+12)'
                     : 'Kevesebb fotó mutatása';
             }
             if (icon) {
