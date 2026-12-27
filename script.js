@@ -135,6 +135,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const lightboxImg = document.getElementById('lightboxImg');
     const lightboxImgGhost = document.getElementById('lightboxImgGhost');
     const lightboxCounter = document.getElementById('lightboxCounter');
+    const lightboxCaption = document.getElementById('lightboxCaption');
     const lightboxClose = document.getElementById('lightboxClose');
     const lightboxZoomBtn = document.getElementById('lightboxZoomBtn');
     const lightboxPrev = document.getElementById('lightboxPrev');
@@ -149,7 +150,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const img = btn.querySelector('img');
             return {
                 src: img.getAttribute('src'),
-                alt: img.getAttribute('alt') || ''
+                alt: img.getAttribute('alt') || '',
+                caption: btn.getAttribute('data-caption') || ''
             };
         });
 
@@ -219,6 +221,9 @@ document.addEventListener('DOMContentLoaded', () => {
             lightboxImg.classList.remove('anim-next', 'anim-prev', 'anim-open');
             lightboxImg.src = images[currentIndex].src;
             lightboxImg.alt = images[currentIndex].alt;
+            if (lightboxCaption) {
+                lightboxCaption.textContent = images[currentIndex].caption;
+            }
             if (lightboxCounter) {
                 lightboxCounter.textContent = `${currentIndex + 1} / ${images.length}`;
             }
