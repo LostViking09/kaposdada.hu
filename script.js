@@ -1,40 +1,157 @@
-document.addEventListener('DOMContentLoaded', function() {
-    // Add a fade-in effect when the page loads
-    document.body.classList.add('loaded');
-    
-    // Function to adjust the tour container height based on header size
-    const adjustTourContainerHeight = () => {
-        const header = document.querySelector('.header');
-        const tourContainer = document.querySelector('.tour-container');
-        const padding = 16; // Equal to var(--spacing-sm) in pixels (1rem)
-        
-        if (header && tourContainer) {
-            const headerHeight = header.offsetHeight;
-            const windowHeight = window.innerHeight;
-            
-            // Set the tour container height to viewport height minus header height minus padding
-            tourContainer.style.height = `${windowHeight - headerHeight - padding}px`;
+document.addEventListener('DOMContentLoaded', () => {
+    /* ======================================================================
+       Scroll Position Save & Restore (for returning from virtual-tour.html)
+       ====================================================================== */
+    const SCROLL_KEY = 'landingScrollY';
+
+    // Save current scroll position when navigating to the full-screen 3D tour
+    document.querySelectorAll('a[data-save-scroll="true"]').forEach((link) => {
+        link.addEventListener('click', () => {
+            try {
+                sessionStorage.setItem(SCROLL_KEY, String(Math.round(window.scrollY)));
+            } catch (_) {
+                // Ignore storage errors in restricted contexts
+            }
+        });
+    });
+
+    // Restore saved scroll position when returning to index.html without a hash
+    if (!window.location.hash) {
+        try {
+            const savedY = sessionStorage.getItem(SCROLL_KEY);
+            if (savedY !== null) {
+                sessionStorage.removeItem(SCROLL_KEY);
+                const targetY = parseInt(savedY, 10);
+                if (!Number.isNaN(targetY) && targetY > 0) {
+                    window.scrollTo({ top: targetY, behavior: 'instant' });
+                }
+            }
+        } catch (_) {
+            // Ignore storage errors
         }
-    };
-    
-    // Adjust height initially
-    adjustTourContainerHeight();
-    
-    // Adjust height on window resize
-    window.addEventListener('resize', adjustTourContainerHeight);
-    
-    // Optional: Add analytics tracking for button clicks
-    const trackButtonClick = (buttonType) => {
-        console.log(`Button clicked: ${buttonType}`);
-        // Add actual analytics tracking code here if needed
-    };
-    
-    // Add click event listeners to buttons
-    document.querySelector('.matterport-btn')?.addEventListener('click', () => {
-        trackButtonClick('Matterport');
-    });
-    
-    document.querySelector('.realtor-btn')?.addEventListener('click', () => {
-        trackButtonClick('Realtor');
-    });
+    }
+
+    /* ======================================================================
+       Mobile Navigation Drawer
+       ====================================================================== */
+    const navToggle = document.getElementById('navToggle');
+    const mainNav = document.getElementById('mainNav');
+
+    if (navToggle && mainNav) {
+        const setNavOpen = (open) => {
+            mainNav.classList.toggle('open', open);
+            navToggle.setAttribute('aria-expanded', String(open));
+            const icon = navToggle.querySelector('i');
+            if (icon) {
+                icon.className = open ? 'fas fa-times' : 'fas fa-bars';
+            }
+        };
+
+        navToggle.addEventListener('click', () => {
+            setNavOpen(!mainNav.classList.contains('open'));
+        });
+
+        mainNav.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('click', () => setNavOpen(false));
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && mainNav.classList.contains('open')) {
+                setNavOpen(false);
+            }
+        });
+    }
+
+    /* ======================================================================
+       Photo Gallery Lightbox (Keyboard + Touch Swipe)
+       ====================================================================== */
+    const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCounter = document.getElementById('lightboxCounter');
+    const lightboxClose = document.getElementById('lightboxClose');
+    const lightboxPrev = document.getElementById('lightboxPrev');
+    const lightboxNext = document.getElementById('lightboxNext');
+
+    if (galleryItems.length && lightbox && lightboxImg) {
+        let currentIndex = 0;
+        let touchStartX = 0;
+
+        const images = galleryItems.map((btn) => {
+            const img = btn.querySelector('img');
+            return {
+                src: img.getAttribute('src'),
+                alt: img.getAttribute('alt') || ''
+            };
+        });
+
+        const showImage = (index) => {
+            currentIndex = (index + images.length) % images.length;
+            lightboxImg.src = images[currentIndex].src;
+            lightboxImg.alt = images[currentIndex].alt;
+            if (lightboxCounter) {
+                lightboxCounter.textContent = `${currentIndex + 1} / ${images.length}`;
+            }
+        };
+
+        const openLightbox = (index) => {
+            showImage(index);
+            lightbox.hidden = false;
+            document.body.style.overflow = 'hidden';
+        };
+
+        const closeLightbox = () => {
+            lightbox.hidden = true;
+            document.body.style.overflow = '';
+        };
+
+        galleryItems.forEach((btn, idx) => {
+            btn.addEventListener('click', () => openLightbox(idx));
+        });
+
+        lightboxClose?.addEventListener('click', closeLightbox);
+        lightboxPrev?.addEventListener('click', () => showImage(currentIndex - 1));
+        lightboxNext?.addEventListener('click', () => showImage(currentIndex + 1));
+
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (lightbox.hidden) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowLeft') showImage(currentIndex - 1);
+            if (e.key === 'ArrowRight') showImage(currentIndex + 1);
+        });
+
+        lightbox.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        lightbox.addEventListener('touchend', (e) => {
+            const diff = e.changedTouches[0].screenX - touchStartX;
+            if (Math.abs(diff) > 45) {
+                showImage(diff > 0 ? currentIndex - 1 : currentIndex + 1);
+            }
+        }, { passive: true });
+    }
+
+    /* ======================================================================
+       Scroll Reveal Animations
+       ====================================================================== */
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && revealEls.length) {
+        const observer = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+        revealEls.forEach((el) => observer.observe(el));
+    } else {
+        revealEls.forEach((el) => el.classList.add('visible'));
+    }
 });

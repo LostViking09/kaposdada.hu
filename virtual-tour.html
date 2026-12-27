@@ -3,36 +3,42 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Virtuális Túra - Eladó családi ház a Zselic szívében</title>
-    <link rel="stylesheet" href="styles.css">
+    <title>3D Virtuális Túra – Eladó családi ház a Zselic szívében</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-    <header class="header">
-        <div class="header-container">
-            <a href="index.html" class="logo">
-                <i class="fas fa-home" style="font-size: 1.5rem;"></i>
-                <span>Eladó családi ház a Zselic szívében</span>
+<body class="tour-page">
+    <header class="tour-header">
+        <div class="container tour-header-inner">
+            <a href="index.html" class="brand">
+                <i class="fas fa-home" aria-hidden="true"></i>
+                <span>Zselic · Bárdudvarnok</span>
             </a>
-            <nav class="nav-menu">
-                <a href="index.html" class="btn matterport-btn">
-                    <i class="fas fa-arrow-left"></i>
-                    Vissza a főoldalra
+            <nav class="tour-nav" aria-label="3D túra navigáció">
+                <a href="index.html" class="btn btn-sm btn-secondary">
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i>
+                    <span>Adatlap</span>
                 </a>
-                <a href="https://boldizsarbt.hu/adatlap/19" target="_blank" class="btn realtor-btn" target="_blank">
-                    <i class="fas fa-external-link-alt"></i>
-                    Ingatlan Adatlap
+                <a href="index.html#kapcsolat" class="btn btn-sm btn-primary">
+                    <i class="fas fa-phone-alt" aria-hidden="true"></i>
+                    <span>Kapcsolat</span>
                 </a>
             </nav>
         </div>
     </header>
 
-    <div class="tour-container">
-        <div class="iframe-container">
-            <iframe class="matterport-frame" src="https://my.matterport.com/show/?m=i7kKN7SRopb" frameborder="0" allowfullscreen allow="autoplay; fullscreen; web-share; xr-spatial-tracking;"></iframe>
-        </div>
-    </div>
-
-    <script src="script.js"></script>
+    <main class="tour-main">
+        <iframe
+            class="matterport-frame"
+            src="https://my.matterport.com/show/?m=i7kKN7SRopb"
+            title="3D Virtuális Túra – Bárdudvarnok családi ház"
+            frameborder="0"
+            allowfullscreen
+            allow="autoplay; fullscreen; web-share; xr-spatial-tracking;">
+        </iframe>
+    </main>
 </body>
 </html>
