@@ -63,6 +63,35 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ======================================================================
+       Bento Gallery Expand / Collapse Toggle
+       ====================================================================== */
+    const galleryGrid = document.getElementById('galleryGrid');
+    const galleryToggleBtn = document.getElementById('galleryToggleBtn');
+
+    if (galleryGrid && galleryToggleBtn) {
+        galleryToggleBtn.addEventListener('click', () => {
+            const isCollapsed = galleryGrid.classList.toggle('is-collapsed');
+            galleryToggleBtn.setAttribute('aria-expanded', String(!isCollapsed));
+            const label = galleryToggleBtn.querySelector('span');
+            const icon = galleryToggleBtn.querySelector('i');
+            if (label) {
+                label.textContent = isCollapsed
+                    ? 'Összes fotó megtekintése (+11)'
+                    : 'Kevesebb fotó mutatása';
+            }
+            if (icon) {
+                icon.className = isCollapsed ? 'fas fa-th' : 'fas fa-chevron-up';
+            }
+            // Ensure newly revealed items are visible immediately
+            if (!isCollapsed) {
+                galleryGrid.querySelectorAll('.gallery-extra').forEach((el) => {
+                    el.classList.add('visible');
+                });
+            }
+        });
+    }
+
+    /* ======================================================================
        Photo Gallery Lightbox (Keyboard + Touch Swipe)
        ====================================================================== */
     const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
