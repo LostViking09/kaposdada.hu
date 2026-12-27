@@ -86,6 +86,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ======================================================================
+       Blur-Up Gallery Image Fade-In
+       ====================================================================== */
+    document.querySelectorAll('.gallery-item img').forEach((img) => {
+        const markLoaded = () => img.classList.add('is-loaded');
+        if (img.complete && img.naturalWidth > 0) {
+            markLoaded();
+        } else {
+            img.addEventListener('load', markLoaded, { once: true });
+            img.addEventListener('error', markLoaded, { once: true });
+        }
+    });
+
+    /* ======================================================================
        Bento Gallery Expand / Collapse Toggle
        ====================================================================== */
     const galleryGrid = document.getElementById('galleryGrid');
