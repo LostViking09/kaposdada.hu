@@ -473,17 +473,30 @@ button {
 }
 
 /* Light header variants for sections scrolling over the hero backdrop */
+.section-header-light {
+    position: relative;
+    padding: 1.5rem 2rem;
+    background: radial-gradient(
+        ellipse at center,
+        rgba(12, 22, 18, 0.72) 0%,
+        rgba(12, 22, 18, 0.42) 52%,
+        rgba(12, 22, 18, 0) 78%
+    );
+}
+
 .section-header-light .section-eyebrow {
-    color: #f2a694;
+    color: #f4b2a2;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
 }
 
 .section-header-light h2 {
     color: var(--color-white);
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8), 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
 .section-header-light p {
-    color: rgba(255, 255, 255, 0.88);
+    color: rgba(255, 255, 255, 0.94);
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
 }
 
 /* ==========================================================================
