@@ -32,6 +32,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ======================================================================
+       Hero Background Crossfade on Scroll (Close -> Far)
+       ====================================================================== */
+    const heroBackdropFar = document.getElementById('heroBackdropFar');
+    if (heroBackdropFar) {
+        let ticking = false;
+        const updateBackdrop = () => {
+            const fadeDistance = Math.max(window.innerHeight * 0.65, 320);
+            const progress = Math.min(1, Math.max(0, window.scrollY / fadeDistance));
+            heroBackdropFar.style.opacity = progress.toFixed(3);
+            ticking = false;
+        };
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(updateBackdrop);
+                ticking = true;
+            }
+        }, { passive: true });
+
+        updateBackdrop();
+    }
+
+    /* ======================================================================
        Mobile Navigation Drawer
        ====================================================================== */
     const navToggle = document.getElementById('navToggle');

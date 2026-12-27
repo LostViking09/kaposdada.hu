@@ -292,9 +292,18 @@ button {
 .hero-backdrop-image {
     position: absolute;
     inset: 0;
-    background-image: url('img/house-background.webp');
     background-size: cover;
     background-position: center;
+}
+
+.hero-backdrop-close {
+    background-image: url('img/house-background-close.webp');
+}
+
+.hero-backdrop-far {
+    background-image: url('img/house-background-far.webp');
+    opacity: 0;
+    will-change: opacity;
 }
 
 .hero-backdrop-overlay {
