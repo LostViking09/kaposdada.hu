@@ -128,19 +128,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ======================================================================
-       Photo Gallery Lightbox (Keyboard + Touch Swipe)
+       Photo Gallery Lightbox (Keyboard + Touch Swipe + Zoom & Pan)
        ====================================================================== */
     const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightboxImg');
     const lightboxCounter = document.getElementById('lightboxCounter');
     const lightboxClose = document.getElementById('lightboxClose');
+    const lightboxZoomBtn = document.getElementById('lightboxZoomBtn');
     const lightboxPrev = document.getElementById('lightboxPrev');
     const lightboxNext = document.getElementById('lightboxNext');
 
     if (galleryItems.length && lightbox && lightboxImg) {
         let currentIndex = 0;
         let touchStartX = 0;
+        let scale = 1;
 
         const images = galleryItems.map((btn) => {
             const img = btn.querySelector('img');
@@ -150,7 +152,49 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         });
 
+        const applyTransform = () => {
+            if (scale <= 1) {
+                scale = 1;
+                lightboxImg.style.transform = '';
+                lightboxImg.style.transformOrigin = 'center center';
+                lightboxImg.classList.remove('is-zoomed');
+            } else {
+                lightboxImg.style.transform = `scale(${scale})`;
+                lightboxImg.classList.add('is-zoomed');
+            }
+            const icon = lightboxZoomBtn?.querySelector('i');
+            if (icon) {
+                icon.className = scale > 1 ? 'fas fa-search-minus' : 'fas fa-search-plus';
+            }
+        };
+
+        const updateOriginFromPointer = (clientX, clientY) => {
+            const rect = lightboxImg.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            const xPct = Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100));
+            const yPct = Math.min(100, Math.max(0, ((clientY - rect.top) / rect.height) * 100));
+            lightboxImg.style.transformOrigin = `${xPct.toFixed(1)}% ${yPct.toFixed(1)}%`;
+        };
+
+        const resetZoom = () => {
+            scale = 1;
+            applyTransform();
+        };
+
+        const toggleZoom = (e) => {
+            if (scale > 1) {
+                scale = 1;
+            } else {
+                if (e && typeof e.clientX === 'number') {
+                    updateOriginFromPointer(e.clientX, e.clientY);
+                }
+                scale = 2;
+            }
+            applyTransform();
+        };
+
         const showImage = (index) => {
+            resetZoom();
             currentIndex = (index + images.length) % images.length;
             lightboxImg.src = images[currentIndex].src;
             lightboxImg.alt = images[currentIndex].alt;
@@ -166,6 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         const closeLightbox = () => {
+            resetZoom();
             lightbox.hidden = true;
             document.body.style.overflow = '';
         };
@@ -175,8 +220,31 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         lightboxClose?.addEventListener('click', closeLightbox);
+        lightboxZoomBtn?.addEventListener('click', () => toggleZoom());
         lightboxPrev?.addEventListener('click', () => showImage(currentIndex - 1));
         lightboxNext?.addEventListener('click', () => showImage(currentIndex + 1));
+
+        lightbox.addEventListener('mousemove', (e) => {
+            if (lightbox.hidden || scale <= 1) return;
+            const xPct = Math.min(100, Math.max(0, (e.clientX / window.innerWidth) * 100));
+            const yPct = Math.min(100, Math.max(0, (e.clientY / window.innerHeight) * 100));
+            lightboxImg.style.transformOrigin = `${xPct.toFixed(1)}% ${yPct.toFixed(1)}%`;
+        });
+
+        lightboxImg.addEventListener('click', (e) => {
+            toggleZoom(e);
+        });
+
+        lightbox.addEventListener('wheel', (e) => {
+            if (lightbox.hidden) return;
+            e.preventDefault();
+            if (scale === 1 && e.deltaY < 0) {
+                updateOriginFromPointer(e.clientX, e.clientY);
+            }
+            const delta = e.deltaY < 0 ? 0.35 : -0.35;
+            scale = Math.min(3, Math.max(1, Number((scale + delta).toFixed(2))));
+            applyTransform();
+        }, { passive: false });
 
         lightbox.addEventListener('click', (e) => {
             if (e.target === lightbox) closeLightbox();
@@ -190,10 +258,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         lightbox.addEventListener('touchstart', (e) => {
+            if (scale > 1) return;
             touchStartX = e.changedTouches[0].screenX;
         }, { passive: true });
 
         lightbox.addEventListener('touchend', (e) => {
+            if (scale > 1) return;
             const diff = e.changedTouches[0].screenX - touchStartX;
             if (Math.abs(diff) > 45) {
                 showImage(diff > 0 ? currentIndex - 1 : currentIndex + 1);

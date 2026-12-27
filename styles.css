@@ -1099,6 +1099,15 @@ button {
     border-radius: var(--radius-sm);
     object-fit: contain;
     box-shadow: var(--shadow-lg);
+    cursor: zoom-in;
+    user-select: none;
+    -webkit-user-drag: none;
+    transition: transform 0.2s ease;
+    transform-origin: center center;
+}
+
+.lightbox-stage img.is-zoomed {
+    cursor: zoom-out;
 }
 
 .lightbox-counter {
@@ -1108,8 +1117,10 @@ button {
 }
 
 .lightbox-close,
+.lightbox-zoom-btn,
 .lightbox-nav {
     position: fixed;
+    z-index: 10;
     width: 2.75rem;
     height: 2.75rem;
     border-radius: 50%;
@@ -1123,6 +1134,7 @@ button {
 }
 
 .lightbox-close:hover,
+.lightbox-zoom-btn:hover,
 .lightbox-nav:hover {
     background-color: rgba(255, 255, 255, 0.28);
 }
@@ -1130,6 +1142,11 @@ button {
 .lightbox-close {
     top: 1rem;
     right: 1rem;
+}
+
+.lightbox-zoom-btn {
+    top: 1rem;
+    right: 4.5rem;
 }
 
 .lightbox-prev {
