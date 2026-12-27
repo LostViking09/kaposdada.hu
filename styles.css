@@ -1093,6 +1093,13 @@ button {
     gap: 0.75rem;
 }
 
+.lightbox-media {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .lightbox-stage img {
     max-width: 100%;
     max-height: 78vh;
@@ -1106,8 +1113,95 @@ button {
     transform-origin: center center;
 }
 
+.lightbox-ghost {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 0;
+}
+
+#lightboxImg {
+    position: relative;
+    z-index: 1;
+}
+
 .lightbox-stage img.is-zoomed {
     cursor: zoom-out;
+}
+
+.lightbox-stage img.anim-next {
+    animation: lbSlideFromRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lightbox-stage img.anim-prev {
+    animation: lbSlideFromLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lightbox-stage img.anim-open {
+    animation: lbFadeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lightbox-ghost.ghost-out-left {
+    animation: lbGhostOutLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lightbox-ghost.ghost-out-right {
+    animation: lbGhostOutRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lbSlideFromRight {
+    from {
+        opacity: 0;
+        transform: translate3d(36px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes lbSlideFromLeft {
+    from {
+        opacity: 0;
+        transform: translate3d(-36px, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes lbGhostOutLeft {
+    from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(-36px, 0, 0);
+    }
+}
+
+@keyframes lbGhostOutRight {
+    from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(36px, 0, 0);
+    }
+}
+
+@keyframes lbFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.97);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
 }
 
 .lightbox-counter {

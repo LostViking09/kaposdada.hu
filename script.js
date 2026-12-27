@@ -133,6 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const galleryItems = Array.from(document.querySelectorAll('.gallery-item'));
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxImgGhost = document.getElementById('lightboxImgGhost');
     const lightboxCounter = document.getElementById('lightboxCounter');
     const lightboxClose = document.getElementById('lightboxClose');
     const lightboxZoomBtn = document.getElementById('lightboxZoomBtn');
@@ -193,15 +194,53 @@ document.addEventListener('DOMContentLoaded', () => {
             applyTransform();
         };
 
-        const showImage = (index) => {
+        const preloadNeighbors = (index) => {
+            const nextIdx = (index + 1) % images.length;
+            const prevIdx = (index - 1 + images.length) % images.length;
+            new Image().src = images[nextIdx].src;
+            new Image().src = images[prevIdx].src;
+        };
+
+        const showImage = (index, direction = 0) => {
+            const prevSrc = lightboxImg.getAttribute('src');
             resetZoom();
             currentIndex = (index + images.length) % images.length;
+
+            // Animate outgoing image on the ghost layer so there is no black flash
+            if (lightboxImgGhost) {
+                lightboxImgGhost.classList.remove('ghost-out-left', 'ghost-out-right');
+                if (direction !== 0 && prevSrc) {
+                    lightboxImgGhost.src = prevSrc;
+                    void lightboxImgGhost.offsetWidth;
+                    lightboxImgGhost.classList.add(direction > 0 ? 'ghost-out-left' : 'ghost-out-right');
+                }
+            }
+
+            lightboxImg.classList.remove('anim-next', 'anim-prev', 'anim-open');
             lightboxImg.src = images[currentIndex].src;
             lightboxImg.alt = images[currentIndex].alt;
             if (lightboxCounter) {
                 lightboxCounter.textContent = `${currentIndex + 1} / ${images.length}`;
             }
+            void lightboxImg.offsetWidth;
+            if (direction > 0) {
+                lightboxImg.classList.add('anim-next');
+            } else if (direction < 0) {
+                lightboxImg.classList.add('anim-prev');
+            } else {
+                lightboxImg.classList.add('anim-open');
+            }
+
+            preloadNeighbors(currentIndex);
         };
+
+        lightboxImg.addEventListener('animationend', () => {
+            lightboxImg.classList.remove('anim-next', 'anim-prev', 'anim-open');
+        });
+
+        lightboxImgGhost?.addEventListener('animationend', () => {
+            lightboxImgGhost.classList.remove('ghost-out-left', 'ghost-out-right');
+        });
 
         const openLightbox = (index) => {
             showImage(index);
@@ -221,8 +260,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         lightboxClose?.addEventListener('click', closeLightbox);
         lightboxZoomBtn?.addEventListener('click', () => toggleZoom());
-        lightboxPrev?.addEventListener('click', () => showImage(currentIndex - 1));
-        lightboxNext?.addEventListener('click', () => showImage(currentIndex + 1));
+        lightboxPrev?.addEventListener('click', () => showImage(currentIndex - 1, -1));
+        lightboxNext?.addEventListener('click', () => showImage(currentIndex + 1, 1));
 
         lightbox.addEventListener('mousemove', (e) => {
             if (lightbox.hidden || scale <= 1) return;
@@ -253,8 +292,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.addEventListener('keydown', (e) => {
             if (lightbox.hidden) return;
             if (e.key === 'Escape') closeLightbox();
-            if (e.key === 'ArrowLeft') showImage(currentIndex - 1);
-            if (e.key === 'ArrowRight') showImage(currentIndex + 1);
+            if (e.key === 'ArrowLeft') showImage(currentIndex - 1, -1);
+            if (e.key === 'ArrowRight') showImage(currentIndex + 1, 1);
         });
 
         lightbox.addEventListener('touchstart', (e) => {
@@ -266,7 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (scale > 1) return;
             const diff = e.changedTouches[0].screenX - touchStartX;
             if (Math.abs(diff) > 45) {
-                showImage(diff > 0 ? currentIndex - 1 : currentIndex + 1);
+                showImage(diff > 0 ? currentIndex - 1 : currentIndex + 1, diff > 0 ? -1 : 1);
             }
         }, { passive: true });
     }
